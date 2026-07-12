@@ -20,6 +20,16 @@ def _get_client(answer_model_label: str) -> OpenAI:
     return _clients[answer_model_label]
 
 
+def generate_raw(prompt: str, answer_model_label: str) -> str:
+    """Send a prompt straight to the model, with no RAG context wrapping."""
+    spec = ANSWER_MODELS[answer_model_label]
+    response = _get_client(answer_model_label).chat.completions.create(
+        model=spec["model"],
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return response.choices[0].message.content
+
+
 def generate_answer(question: str, chunks: list[str], answer_model_label: str) -> str:
     """Synthesize an answer from retrieved chunks. This is the step
     students optimize retrieval parameters *for* — better chunks in,
