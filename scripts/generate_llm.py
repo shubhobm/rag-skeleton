@@ -13,8 +13,12 @@ Usage (from repo root):
 import argparse
 import json
 
+from dotenv import load_dotenv
+
 from backend.config import ANSWER_MODELS, DEFAULT_ANSWER_MODEL
 from backend.generate import generate_answer, generate_raw, is_configured
+
+load_dotenv()
 
 
 def _read_inputs(path: str) -> list[dict]:

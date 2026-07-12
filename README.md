@@ -16,11 +16,56 @@ how they change what gets retrieved (and, optionally, the generated answer).
 
 ## Setup
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # optional: add OPENAI_API_KEY / TOGETHER_API_KEY to enable answer generation
-```
+1. **Create and activate a virtual environment** (from the repo root):
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate   # Windows: .venv\Scripts\activate
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Create your `.env` file** by copying the template:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   This creates a `.env` file **in the repo root** (next to `README.md` and
+   `requirements.txt`) — this is where all API keys go. `backend/main.py`
+   loads it automatically via `python-dotenv`, and `scripts/generate_llm.py`
+   loads it too, so you never need to `export` keys manually in your shell.
+
+4. **Add API keys to `.env` (optional).** The app works out of the box in
+   retrieval-only mode with no keys at all — embeddings run locally via
+   sentence-transformers. Keys are only needed if you want the "generate
+   answer" step (synthesizing an answer from retrieved chunks with an LLM).
+   Open `.env` in an editor and fill in whichever of these you plan to use:
+
+   ```bash
+   # .env
+   OPENAI_API_KEY=sk-...
+   TOGETHER_API_KEY=...
+   ```
+
+   | Variable | Required for | Get a key at |
+   |---|---|---|
+   | `OPENAI_API_KEY` | "gpt-5-nano (OpenAI)" answer model | https://platform.openai.com/api-keys |
+   | `TOGETHER_API_KEY` | "gpt-oss-20b (Together AI)" and "gemma-3n-E4B-it (Together AI)" answer models | https://api.together.ai/settings/api-keys |
+
+   You only need the key(s) for the answer model(s) you intend to use — e.g.
+   if you'll only ever pick "gpt-5-nano (OpenAI)", you can leave
+   `TOGETHER_API_KEY` blank. Leaving both blank still lets you use the app;
+   the "Answer model" dropdown will just have no working option ("None" /
+   retrieval-only still works).
+
+   **Never commit `.env`** — it's already listed in `.gitignore`, so `git
+   status` won't show it. Don't paste real keys into `.env.example` (that
+   file stays tracked and empty, as a template for others).
 
 ## Run
 
@@ -54,6 +99,8 @@ backend/
   main.py         # FastAPI app + endpoints, mounts the Gradio UI
 ui/
   gradio_app.py   # Blocks UI: Ingest tab + Query tab
+scripts/
+  generate_llm.py # CLI: batch-generate LLM responses for a JSONL of inputs
 data/
   uploads/        # (unused placeholder — files are read in-memory)
   chroma/         # persistent vector store
